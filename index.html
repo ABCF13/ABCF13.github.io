@@ -414,7 +414,7 @@
         const page = await readJson(`content/portfolio/${category.file}`);
         if (!Array.isArray(page.entries)) throw new Error(`Invalid portfolio page: ${category.file}`);
         const entries = page.entries.map(entry => {
-          if (!entry.title || typeof entry.url !== 'string') {
+          if (!entry.title || (entry.url !== undefined && typeof entry.url !== 'string')) {
             throw new Error(`Invalid portfolio entry in ${category.file}`);
           }
           return { title: entry.title, url: entry.url };
@@ -577,22 +577,25 @@
       return;
     }
     category.entries.forEach((entry, index) => {
-      const option = document.createElement('button');
-      option.type = 'button';
+      const option = document.createElement(entry.url ? 'button' : 'div');
       option.className = 'portfolio-option';
       const number = document.createElement('span');
       number.className = 'portfolio-entry-number';
       number.textContent = `${String(index + 1).padStart(6, ' ')}. `;
       const title = document.createElement('span');
-      title.className = 'portfolio-link';
+      if (entry.url) title.className = 'portfolio-link';
       title.textContent = entry.title;
-      option.addEventListener('click', () => openPortfolioLink(entry));
+      if (entry.url) {
+        option.type = 'button';
+        option.addEventListener('click', () => openPortfolioLink(entry));
+      }
       option.append(number, title);
       tab.contentElement.append(option);
     });
   }
 
   function openPortfolioLink(entry) {
+    if (!entry.url) return `${entry.title} has no associated link`;
     const newTab = window.open(entry.url, '_blank', 'noopener,noreferrer');
     if (!newTab) return `unable to open ${entry.title}`;
     newTab.blur();
