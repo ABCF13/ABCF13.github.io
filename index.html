@@ -448,16 +448,14 @@
       return commits[0].commit.author.date;
     });
     const visitsRequest = fetch(
-      `https://page-views-api.ratneshc.com/api/v1/track?site=${encodeURIComponent(trackerConfig.visitorSite)}&path=${encodeURIComponent(trackerConfig.visitorPath)}`
+      `https://abacus.jasoncameron.dev/hit/${encodeURIComponent(trackerConfig.visitorNamespace)}/${encodeURIComponent(trackerConfig.visitorKey)}`
     ).then(async response => {
-      if (!response.ok) throw new Error(`Visit tracking failed: ${response.status}`);
-      const viewsResponse = await fetch(
-        `https://page-views-api.ratneshc.com/api/v1/views?site=${encodeURIComponent(trackerConfig.visitorSite)}&path=${encodeURIComponent(trackerConfig.visitorPath)}`
-      );
-      if (!viewsResponse.ok) throw new Error(`Visit lookup failed: ${viewsResponse.status}`);
-      const result = await viewsResponse.json();
-      if (typeof result.views !== 'number') throw new Error('Visit lookup returned no count');
-      return result.views;
+      if (!response.ok) throw new Error(`Visit counter failed: ${response.status}`);
+      const result = await response.json();
+      if (!result || !Number.isSafeInteger(result.value) || result.value < 1) {
+        throw new Error('Visit counter returned an invalid count');
+      }
+      return result.value;
     });
     const [commitResult, visitsResult] = await Promise.allSettled([commitRequest, visitsRequest]);
     trackerData = {

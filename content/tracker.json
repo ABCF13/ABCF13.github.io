@@ -2,7 +2,7 @@
   "repository": "ABCF13/portfolio-site",
   "siteUrl": "https://abcf13.github.io/",
   "studentLine": "Student (ENG) McMaster University.",
-  "visitorSite": "abcf13.github.io",
-  "visitorPath": "/",
+  "visitorNamespace": "abcf13.github.io",
+  "visitorKey": "homepage",
   "onlineSince": "2026-11-15T18:00:00-05:00"
 }
