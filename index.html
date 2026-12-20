@@ -11,20 +11,20 @@
   html, body { margin:0; height:100%; overflow:hidden; color:var(--fg); }
 
   #stage-wrap { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
-#stage { position:absolute; right: 7rem; top:40%; transform:translateY(-50%); width:max-content; max-width:100%; }
+#stage { position:absolute; right:clamp(1rem, 7vw, 7rem); top:40%; transform:translateY(-50%); width:max-content; max-width:100%; }
   #bg {
-    margin:0; font:10px/10px ui-monospace, Menlo, Consolas, monospace;
+    margin:0; font:clamp(7px, .6vw, 10px)/10px ui-monospace, Menlo, Consolas, monospace;
     white-space:pre; opacity:.55; user-select:none;
   }
   #window-layer { position:fixed; inset:0; z-index:0; pointer-events:none; }
   #window-layer.is-dragging { z-index:2; }
   .portfolio-window {
-    display:none; position:absolute; z-index:2; right:1rem; top:50%; transform:translateY(-50%);
-    box-sizing:border-box; width:min(54rem, calc(100vw - 3.5rem)); height:min(44rem, calc(100vh - 6rem));
+    display:none; position:absolute; z-index:2; right:1rem; top:8.5vh;
+    box-sizing:border-box; width:min(54rem, 46vw, calc(100vw - 3.5rem)); height:min(44rem, 82vh);
     background:color-mix(in srgb, #000 75%, var(--bg));
     border:1px solid color-mix(in srgb, var(--fg) 15%, transparent);
-    box-shadow:0 .5rem 1.5rem #0005; padding:.75rem 1.25rem 1.25rem; overflow:auto;
-    white-space:pre-wrap; font:15px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    box-shadow:0 .5rem 1.5rem #0005; padding:clamp(.65rem, 1vw, .75rem) clamp(.75rem, 1.5vw, 1.25rem) 1rem; overflow:auto;
+    white-space:pre-wrap; font:clamp(12px, .9vw, 15px)/1.5 ui-monospace, Menlo, Consolas, monospace;
     pointer-events:auto;
   }
   .portfolio-title {
@@ -39,20 +39,45 @@
     font:inherit; line-height:1; cursor:pointer;
   }
   .portfolio-content { padding-top:.35rem; }
+  .portfolio-image-window {
+    position:fixed; z-index:10; box-sizing:border-box; width:min(20rem, 26vw, calc(100vw - 1rem));
+    max-height:calc(100vh - 1rem);
+    padding:.5rem; border:1px solid color-mix(in srgb, var(--fg) 15%, transparent);
+    background:color-mix(in srgb, #000 75%, var(--bg)); box-shadow:0 .5rem 1.5rem #0005;
+    pointer-events:auto; font:clamp(12px, .85vw, 14px)/1.35 ui-monospace, Menlo, Consolas, monospace;
+  }
+  .portfolio-image-title {
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+    min-height:1.5rem; padding-bottom:.25rem;
+    border-bottom:1px solid color-mix(in srgb, var(--fg) 15%, transparent);
+    cursor:grab; user-select:none;
+  }
+  .portfolio-image-title:active { cursor:grabbing; }
+  .portfolio-image-controls { display:flex; flex:none; gap:.2rem; }
+  .portfolio-image-controls button {
+    min-width:1.5rem; padding:0 .2rem; border:0; color:inherit;
+    background:transparent; font:inherit; cursor:pointer;
+  }
+  .portfolio-image-controls button:disabled { opacity:.35; cursor:default; }
+  .portfolio-image-window img {
+    display:block; width:100%; height:min(15rem, 34vh); margin-top:.4rem;
+    object-fit:contain; background:#0003;
+  }
   .portfolio-window.is-opening,
   .portfolio-window.is-open { display:block; }
   .portfolio-window.is-opening { animation:terminal-load .5s ease-out both; }
   @keyframes terminal-load {
-    from { opacity:0; transform:translateY(-47%) scale(.98); }
-    to { opacity:1; transform:translateY(-50%) scale(1); }
+    from { opacity:0; transform:scale(.98); }
+    to { opacity:1; transform:none; }
   }
 
   #terminal {
-    position:relative; z-index:1; box-sizing:border-box; width:min(48rem, calc(100% - 3rem));
-    height:min(51rem, 60vh); margin:1rem 2rem; padding:1.25rem;
+    position:relative; z-index:1; box-sizing:border-box; width:min(48rem, 42vw, calc(100% - 3rem));
+    height:min(51rem, 62vh); margin:clamp(.5rem, 1.5vh, 1rem) clamp(1rem, 2vw, 2rem);
+    padding:clamp(.75rem, 1.25vw, 1.25rem);
     overflow:hidden; background:color-mix(in srgb, #000 75%, var(--bg));
     border:1px solid color-mix(in srgb, var(--fg) 15%, transparent);
-    box-shadow:0 .5rem 1.5rem #0005; font:15px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    box-shadow:0 .5rem 1.5rem #0005; font:clamp(13px, .9vw, 15px)/1.5 ui-monospace, Menlo, Consolas, monospace;
   }
   #output {
     max-height:18em; overflow-y:auto; overflow-x:hidden;
@@ -81,6 +106,10 @@
   .portfolio-prompt { color:#ff5f5f; }
   .portfolio-entry-number { color:#00afff; }
   .portfolio-link { color:#5fd7ff; text-decoration:underline; }
+  .portfolio-entry-paragraph {
+    display:block; margin-top:.15rem; padding-left:6ch; opacity:.85;
+    white-space:pre-wrap; overflow-wrap:anywhere;
+  }
   .portfolio-option {
     display:block; width:100%; padding:0; border:0; color:inherit;
     background:transparent; font:inherit; line-height:inherit; text-align:left;
@@ -109,6 +138,7 @@
     #terminal { width:calc(100% - 2rem); height:60vh; margin:1rem; padding:.9rem; }
     #stage { right:0; }
     .portfolio-window { width:calc(100vw - 2rem); height:calc(100vh - 4rem); right:1rem; padding:.75rem 1rem 1rem; font-size:13px; }
+    .portfolio-image-window { width:min(20rem, calc(100vw - 1rem)); }
   }
   @media (max-width: 900px) and (orientation: portrait),
          (max-aspect-ratio: 6 / 5) {
@@ -414,10 +444,18 @@
         const page = await readJson(`content/portfolio/${category.file}`);
         if (!Array.isArray(page.entries)) throw new Error(`Invalid portfolio page: ${category.file}`);
         const entries = page.entries.map(entry => {
-          if (!entry.title || (entry.url !== undefined && typeof entry.url !== 'string')) {
+          if (!entry.title
+            || (entry.url !== undefined && typeof entry.url !== 'string')
+            || (entry.image !== undefined && typeof entry.image !== 'string')
+            || (entry.paragraph !== undefined && typeof entry.paragraph !== 'string')) {
             throw new Error(`Invalid portfolio entry in ${category.file}`);
           }
-          return { title: entry.title, url: entry.url };
+          return {
+            title: entry.title,
+            url: entry.url,
+            image: entry.image,
+            paragraph: entry.paragraph
+          };
         });
         return { name: page.title || category.name, entries };
       }));
@@ -590,8 +628,124 @@
         option.addEventListener('click', () => openPortfolioLink(entry));
       }
       option.append(number, title);
+      if (entry.paragraph) {
+        const paragraph = document.createElement('span');
+        paragraph.className = 'portfolio-entry-paragraph';
+        paragraph.textContent = entry.paragraph;
+        option.append(paragraph);
+      }
       tab.contentElement.append(option);
     });
+  }
+
+  function getPortfolioImageUrl(image) {
+    const normalized = image.replace(/\\/g, '/');
+    if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(normalized)) return normalized;
+    const relativePath = normalized.replace(/^\/+/, '');
+    return relativePath.startsWith('content/portfolio/')
+      ? relativePath
+      : `content/portfolio/${relativePath}`;
+  }
+
+  function updateImagePreview(tab) {
+    if (!tab.imagePreview || !tab.imageEntries.length) return;
+    const entry = tab.imageEntries[tab.imageIndex];
+    tab.imagePreview.title.textContent = entry.title;
+    tab.imagePreview.image.src = getPortfolioImageUrl(entry.image);
+    tab.imagePreview.image.alt = entry.title;
+    tab.imagePreview.element.setAttribute('aria-label', `${entry.title} image preview`);
+    tab.imagePreview.previous.disabled = tab.imageIndex === 0;
+    tab.imagePreview.next.disabled = tab.imageIndex === tab.imageEntries.length - 1;
+    positionImagePreview(tab);
+  }
+
+  function positionImagePreview(tab) {
+    if (!tab.imagePreview) return;
+    const preview = tab.imagePreview.element;
+    const previewRect = preview.getBoundingClientRect();
+    const maxLeft = Math.max(0, window.innerWidth - previewRect.width);
+    const maxTop = Math.max(0, window.innerHeight - previewRect.height);
+    const position = tab.imagePreview.position;
+    const left = position.manual
+      ? position.leftRatio * maxLeft
+      : maxLeft / 2;
+    const top = position.manual
+      ? position.topRatio * maxTop
+      : Math.min(window.innerHeight * .56, maxTop);
+    preview.style.left = `${left}px`;
+    preview.style.top = `${top}px`;
+  }
+
+  function makeImagePreviewDraggable(tab) {
+    const preview = tab.imagePreview.element;
+    tab.imagePreview.titleBar.addEventListener('pointerdown', event => {
+      if (event.target.closest('button')) return;
+      event.preventDefault();
+      const rect = preview.getBoundingClientRect();
+      const offsetX = event.clientX - rect.left;
+      const offsetY = event.clientY - rect.top;
+      const move = moveEvent => {
+        const maxLeft = Math.max(0, window.innerWidth - rect.width);
+        const maxTop = Math.max(0, window.innerHeight - rect.height);
+        const left = Math.max(0, Math.min(maxLeft, moveEvent.clientX - offsetX));
+        const top = Math.max(0, Math.min(maxTop, moveEvent.clientY - offsetY));
+        preview.style.left = `${left}px`;
+        preview.style.top = `${top}px`;
+        tab.imagePreview.position = {
+          manual: true,
+          leftRatio: maxLeft ? left / maxLeft : 0,
+          topRatio: maxTop ? top / maxTop : 0
+        };
+      };
+      const stop = () => {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', stop);
+      };
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', stop, { once: true });
+    });
+  }
+
+  function createImagePreview(tab) {
+    const imageEntries = tab.category.entries.filter(entry => entry.image);
+    if (!imageEntries.length) return;
+    tab.imageEntries = imageEntries;
+    tab.imageIndex = 0;
+
+    const element = document.createElement('aside');
+    element.className = 'portfolio-image-window';
+    const titleBar = document.createElement('div');
+    titleBar.className = 'portfolio-image-title';
+    const title = document.createElement('span');
+    const controls = document.createElement('div');
+    controls.className = 'portfolio-image-controls';
+    const previous = document.createElement('button');
+    previous.type = 'button';
+    previous.textContent = '<';
+    previous.setAttribute('aria-label', 'Previous image');
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.textContent = '>';
+    next.setAttribute('aria-label', 'Next image');
+    controls.append(previous, next);
+    titleBar.append(title, controls);
+    const image = document.createElement('img');
+    element.append(titleBar, image);
+    document.body.append(element);
+    tab.imagePreview = {
+      element, titleBar, title, image, previous, next,
+      position: { manual: false, leftRatio: 0, topRatio: 0 }
+    };
+    makeImagePreviewDraggable(tab);
+    previous.addEventListener('click', () => {
+      tab.imageIndex -= 1;
+      updateImagePreview(tab);
+    });
+    next.addEventListener('click', () => {
+      tab.imageIndex += 1;
+      updateImagePreview(tab);
+    });
+    updateImagePreview(tab);
   }
 
   function openPortfolioLink(entry) {
@@ -698,15 +852,18 @@
     contentElement.className = 'portfolio-content';
     contentElement.textContent = content;
     element.append(titleElement, contentElement);
-    const offset = openTabs.length * 2;
-    element.style.right = `${1 + offset}rem`;
-    element.style.top = `calc(50% + ${offset}rem)`;
+    const offset = Math.min(openTabs.length * window.innerWidth * .016, window.innerHeight * .05);
+    const margin = Math.max(8, Math.min(32, window.innerWidth * .005));
+    element.style.right = `${margin + offset}px`;
+    element.style.top = `calc(8.5vh + ${offset}px)`;
     windowLayer.append(element);
     const tab = {
       name, title, content, kind, element, titleElement, titleTextElement,
-      contentElement, timer: 0, renderContent, category
+      contentElement, timer: 0, renderContent, category, imageEntries: [], imageIndex: 0,
+      imagePreview: null
     };
     openTabs.push(tab);
+    if (kind === 'portfolio-category' && category) createImagePreview(tab);
     makeDraggable(tab);
     closeButton.addEventListener('click', async event => {
       event.stopPropagation();
@@ -734,14 +891,20 @@
     if (index < 0) return false;
     const [tab] = openTabs.splice(index, 1);
     clearTimeout(tab.timer);
+    tab.imagePreview?.element.remove();
     tab.element.remove();
     if (openTabs.length === 0) {
       activeTab = '';
       return true;
     }
+
     activateTab(openTabs[openTabs.length - 1].name);
     return true;
   }
+
+  window.addEventListener('resize', () => {
+    openTabs.forEach(positionImagePreview);
+  });
 
   async function closeTopTab() {
     if (!openTabs.length) return null;
